@@ -21,5 +21,12 @@ fn main() {
     assert(io_tee::drain_both(tee, a, b) == 6);
     assert(a[..] == "abcdef" && b[..] == "abcdef");
     assert(io_tee::split_stream(tee, "ok", w) == 0 && w == 2);
+
+    // 04: invalid capacity & diagnostics
+    var bad_tee = io_tee::TeeState { cap_a: 300, cap_b: 8, .. };
+    let rc_inv = io_tee::split_stream(bad_tee, "a", w);
+    assert(rc_inv == 1 && w == 0);
+    assert(io_tee::tee_diagnostic(0) == "ok");
+    assert(io_tee::tee_diagnostic(rc_inv) == "invalid capacity");
     print("E2E OK");
 }
