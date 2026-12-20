@@ -1,6 +1,6 @@
 # k-io-tee
 
-K0013 · 流分发 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0013 · 流分发 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 原子流分发器，将输入字节片同步写入两个独立有界缓冲；任一目标容量不足时双端均不修改，保证两路字节严格一致。
 
@@ -11,7 +11,7 @@ K0013 · 流分发 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import io_tee;`：
 
 ```sh
-k add kense-labs/k-io-tee --version "^0.1.0"
+k add kense-labs/k-io-tee --version "^0.1.1"
 k lock
 k audit
 ```
