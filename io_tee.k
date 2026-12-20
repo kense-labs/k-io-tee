@@ -1,6 +1,6 @@
 namespace io_tee;
 import std;
-import .internal.core;
+import .internal.io_tee_core;
 
 struct TeeState {
     cap_a:        i64     = 64,
@@ -20,8 +20,8 @@ fn tee_diagnostic(rc: i64) -> const u8[:] {
 
 fn split_stream(t: TeeState&, chunk: const u8[:], written: i64&) -> i64 {
     written = 0;
-    let free_a = core::free_space(t.cap_a, t.len_a);
-    let free_b = core::free_space(t.cap_b, t.len_b);
+    let free_a = io_tee_core::free_space(t.cap_a, t.len_a);
+    let free_b = io_tee_core::free_space(t.cap_b, t.len_b);
     if free_a < 0 || free_b < 0 || t.cap_a > 256 || t.cap_b > 256 {
         return 1;
     }
@@ -41,13 +41,13 @@ fn split_stream(t: TeeState&, chunk: const u8[:], written: i64&) -> i64 {
 }
 
 fn sinks_synced(t: TeeState&) -> bool {
-    return core::bytes_equal(t.primary[0..t.len_a], t.mirror[0..t.len_b]);
+    return io_tee_core::bytes_equal(t.primary[0..t.len_a], t.mirror[0..t.len_b]);
 }
 
 fn drain_both(t: TeeState&, out_a: u8[>..]&, out_b: u8[>..]&) -> i64 {
     let n = t.len_a;
-    core::append_copy(out_a, t.primary[0..t.len_a]);
-    core::append_copy(out_b, t.mirror[0..t.len_b]);
+    io_tee_core::append_copy(out_a, t.primary[0..t.len_a]);
+    io_tee_core::append_copy(out_b, t.mirror[0..t.len_b]);
     t.len_a = 0;
     t.len_b = 0;
     return n;

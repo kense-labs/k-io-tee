@@ -1,4 +1,4 @@
-namespace core;
+namespace io_tee_core;
 import std;
 
 fn free_space(cap: i64, used: i64) -> i64 {
