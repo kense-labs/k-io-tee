@@ -55,3 +55,45 @@ inline fn drain_both(t: TeeState&, out_a: u8[>..]&, out_b: u8[>..]&) -> i64 {
     t.len_b = 0;
     return n;
 }
+
+inline fn remaining_capacity(t: const TeeState&) -> i64 {
+    let free_a = io_tee_core::free_space(t.cap_a, t.len_a);
+    let free_b = io_tee_core::free_space(t.cap_b, t.len_b);
+    if free_a < 0 || free_b < 0 || t.cap_a > 256 || t.cap_b > 256 {
+        return -1;
+    }
+    return if free_a < free_b { free_a } else { free_b };
+}
+
+inline fn split_partial(t: TeeState&, chunk: const u8[:], written: i64&) -> i64 {
+    written = 0;
+    let rem = remaining_capacity(t);
+    if rem < 0 { return 1; }
+    let take = if chunk.len < rem { chunk.len } else { rem };
+    let la = t.len_a;
+    let lb = t.len_b;
+    for i in take {
+        let b = chunk[i];
+        t.primary[(la + i) & 255] = b;
+        t.mirror[(lb + i) & 255] = b;
+    }
+    t.len_a = la + take;
+    t.len_b = lb + take;
+    t.total_fanned += take;
+    written = take;
+    return 0;
+}
+
+inline fn peek_primary(t: const TeeState&) -> const u8[:] {
+    return io_tee_core::safe_prefix(t.primary[..], t.len_a);
+}
+
+inline fn peek_mirror(t: const TeeState&) -> const u8[:] {
+    return io_tee_core::safe_prefix(t.mirror[..], t.len_b);
+}
+
+inline fn reset(t: TeeState&) {
+    t.len_a = 0;
+    t.len_b = 0;
+    t.total_fanned = 0;
+}

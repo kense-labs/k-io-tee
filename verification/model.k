@@ -34,4 +34,20 @@ fn main() {
             }
         }
     }
+    for cap in 1..6 {
+        var pt = io_tee::TeeState { cap_a: cap, cap_b: 4, .. };
+        var pw: i64 = 0;
+        let rem0 = io_tee::remaining_capacity(pt);
+        let rc = io_tee::split_partial(pt, payload, pw);
+        let want_w = if cap < 4 { cap } else { 4 };
+        let ok = rc == 0 && rem0 == want_w && pw == want_w
+            && io_tee::remaining_capacity(pt) == 0
+            && io_tee::peek_primary(pt).len == want_w
+            && io_tee::peek_mirror(pt).len == want_w
+            && io_tee::sinks_synced(pt);
+        io_tee::reset(pt);
+        let ok2 = ok && pt.len_a == 0 && pt.len_b == 0 && pt.total_fanned == 0;
+        law(k, true, ok2, ok2);
+        k += 1;
+    }
 }

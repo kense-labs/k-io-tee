@@ -2,6 +2,11 @@
 
 All notable changes to `k-io-tee` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.2.0] - 2026-12-21
+
+### Added
+- Added `remaining_capacity`, `split_partial`, `peek_primary`, `peek_mirror`, and `reset` to `io_tee`.
+
 ## [0.1.3] - 2026-12-21
 
 ### Performance & Verification

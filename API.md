@@ -3,8 +3,15 @@
 建议导入名为 `io_tee`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-split_stream(input, options) -> Result
-tee_diagnostic(error) -> Diagnostic
+split_stream(t&, chunk, written&) -> i64
+split_partial(t&, chunk, written&) -> i64
+remaining_capacity(t&) -> i64
+peek_primary(t&) -> const u8[:]
+peek_mirror(t&) -> const u8[:]
+sinks_synced(t&) -> bool
+drain_both(t&, out_a&, out_b&) -> i64
+reset(t&)
+tee_diagnostic(rc) -> const u8[:]
 ```
 
 | 契约 | 含义 |

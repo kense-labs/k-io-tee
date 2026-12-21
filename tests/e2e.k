@@ -28,5 +28,14 @@ fn main() {
     assert(rc_inv == 1 && w == 0);
     assert(io_tee::tee_diagnostic(0) == "ok");
     assert(io_tee::tee_diagnostic(rc_inv) == "invalid capacity");
+
+    // 05: remaining_capacity, split_partial, peek, reset
+    var pt = io_tee::TeeState { cap_a: 5, cap_b: 3, .. };
+    assert(io_tee::remaining_capacity(pt) == 3);
+    assert(io_tee::split_partial(pt, "hello", w) == 0 && w == 3);
+    assert(io_tee::remaining_capacity(pt) == 0);
+    assert(io_tee::peek_primary(pt) == "hel" && io_tee::peek_mirror(pt) == "hel");
+    io_tee::reset(pt);
+    assert(pt.len_a == 0 && pt.len_b == 0 && pt.total_fanned == 0 && io_tee::remaining_capacity(pt) == 3);
     print("E2E OK");
 }
