@@ -12,13 +12,13 @@ struct TeeState {
     mirror:       u8[256] = [0; 256],
 }
 
-fn tee_diagnostic(rc: i64) -> const u8[:] {
+inline fn tee_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid capacity"; }
     return "sink capacity exceeded";
 }
 
-fn split_stream(t: TeeState&, chunk: const u8[:], written: i64&) -> i64 {
+inline fn split_stream(t: TeeState&, chunk: const u8[:], written: i64&) -> i64 {
     written = 0;
     let free_a = io_tee_core::free_space(t.cap_a, t.len_a);
     let free_b = io_tee_core::free_space(t.cap_b, t.len_b);
@@ -29,25 +29,28 @@ fn split_stream(t: TeeState&, chunk: const u8[:], written: i64&) -> i64 {
     if need > free_a || need > free_b {
         return 2;
     }
+    let la = t.len_a;
+    let lb = t.len_b;
     for i in need {
-        t.primary[t.len_a + i] = chunk[i];
-        t.mirror[t.len_b + i] = chunk[i];
+        let b = chunk[i];
+        t.primary[(la + i) & 255] = b;
+        t.mirror[(lb + i) & 255] = b;
     }
-    t.len_a += need;
-    t.len_b += need;
+    t.len_a = la + need;
+    t.len_b = lb + need;
     t.total_fanned += need;
     written = need;
     return 0;
 }
 
-fn sinks_synced(t: TeeState&) -> bool {
-    return io_tee_core::bytes_equal(t.primary[0..t.len_a], t.mirror[0..t.len_b]);
+inline fn sinks_synced(t: TeeState&) -> bool {
+    return io_tee_core::bytes_equal(io_tee_core::safe_prefix(t.primary[..], t.len_a), io_tee_core::safe_prefix(t.mirror[..], t.len_b));
 }
 
-fn drain_both(t: TeeState&, out_a: u8[>..]&, out_b: u8[>..]&) -> i64 {
+inline fn drain_both(t: TeeState&, out_a: u8[>..]&, out_b: u8[>..]&) -> i64 {
     let n = t.len_a;
-    io_tee_core::append_copy(out_a, t.primary[0..t.len_a]);
-    io_tee_core::append_copy(out_b, t.mirror[0..t.len_b]);
+    io_tee_core::append_copy(out_a, io_tee_core::safe_prefix(t.primary[..], t.len_a));
+    io_tee_core::append_copy(out_b, io_tee_core::safe_prefix(t.mirror[..], t.len_b));
     t.len_a = 0;
     t.len_b = 0;
     return n;
