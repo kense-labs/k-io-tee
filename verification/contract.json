@@ -4,5 +4,12 @@
   "mutant": [
     "if need > free_a || need > free_b",
     "if need > free_a && need > free_b"
-  ]
+  ],
+  "verifiedBounds": {
+    "full": 197,
+    "prefix": 196,
+    "previousFull": 192,
+    "previousSource": "7c284c819f3f31657c5bf44e0c13341287db62fb",
+    "preservedRowsSha256": "2c1c4381258363df5c9ab5247ecccf0cfe3d02eb3465f110f102e055ee04d03c"
+  }
 }
